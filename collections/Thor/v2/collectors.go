@@ -28,3 +28,8 @@ func Project[T any, M any](op *CollectionCompiledQueryable[T], mapper func(T) M)
 func (op *CollectionCompiledQueryable[T]) Project[U any](mapper func(T) U) []U {
 	return Project[T, U](op, mapper)
 }
+
+// Group Groups the items of a collection (CollectionCompiledQueryable[T]). requires a function that can locate the keys.
+func (op *CollectionCompiledQueryable[T]) Group[K comparable](locator func(T) K) *GroupCompiledQueryable[K, T] {
+	return Group[K, T](op, locator)
+}

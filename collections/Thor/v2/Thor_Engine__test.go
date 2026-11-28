@@ -56,6 +56,22 @@ func BenchmarkQueryEngine(b *testing.B) {
 
 func TestGroupByNew(t *testing.T) {
 
+	res2 := From(&items).Where(func(search ComplexObjectToSearch) bool {
+		return search.Age > 20
+	}).Group[bool](func(item ComplexObjectToSearch) bool {
+		return item.Flag
+	}).Collect()
+
+	fmt.Println(res2.Items[false][0].Id)
+
+	if res2.Items[false][0].Id != 22 {
+		t.Errorf("Expected,22, got %d", res2.Items[false][0].Id)
+	}
+
+	if res2.Items[true][0].Id != 21 {
+		t.Errorf("Expected,21, got %d", res2.Items[true][0].Id)
+	}
+
 	res :=
 
 		Group[bool, ComplexObjectToSearch](
@@ -75,9 +91,10 @@ func TestGroupByNew(t *testing.T) {
 	if res.Items[true][0].Id != 21 {
 		t.Errorf("Expected,21, got %d", res.Items[true][0].Id)
 	}
+
 }
 
-func TestValidFilter(t *testing.T) {
+func TestValidFilterAndGroup(t *testing.T) {
 
 	var students []Student
 
@@ -138,6 +155,36 @@ func TestValidFilter(t *testing.T) {
 	var john = GroupResult.Items[false][0]
 
 	if john.Name != "John" {
+		t.Error("Group Failed")
+	}
+
+	GroupResult2 := Group[bool, Student](From(&students).Where(func(student Student) bool {
+		return student.Age > 0
+	}), func(student Student) bool {
+		return student.Pressent
+	}).Collect()
+
+	if len(GroupResult2.Items) != 2 {
+		t.Error("Group Failed")
+	}
+
+	if len(GroupResult2.Items[true]) != 1 {
+		t.Error("Group Failed")
+	}
+
+	if len(GroupResult2.Items[false]) != 1 {
+		t.Error("Group Failed")
+	}
+
+	var jane2 = GroupResult2.Items[true][0]
+
+	if jane2.Name != "Jane" {
+		t.Error("Group Failed")
+	}
+
+	var john2 = GroupResult2.Items[false][0]
+
+	if john2.Name != "John" {
 		t.Error("Group Failed")
 	}
 }
@@ -343,7 +390,7 @@ func TestWhereAny(t *testing.T) {
 	}
 }
 
-func TestOpFusion(t *testing.T) {
+func TestOpFusionWithGroup(t *testing.T) {
 
 	var personList []Person
 
@@ -373,6 +420,21 @@ func TestOpFusion(t *testing.T) {
 
 	if groupped.Items[true][1].Identifier != 3 {
 		t.Errorf("expected 3, got %d", groupped.Items[true][1].Identifier)
+	}
+
+	groupped2 :=
+		From(&personList).Where(func(person Person) bool {
+			return person.Identifier > 0
+		}).Group[bool](func(t Person) bool {
+			return t.Active
+		}).Collect()
+
+	if groupped2.Items[false][3].Identifier != 8 {
+		t.Errorf("expected 8, got %d", groupped2.Items[false][3].Identifier)
+	}
+
+	if groupped2.Items[true][1].Identifier != 3 {
+		t.Errorf("expected 3, got %d", groupped2.Items[true][1].Identifier)
 	}
 
 }

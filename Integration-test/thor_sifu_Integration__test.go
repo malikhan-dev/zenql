@@ -1758,6 +1758,12 @@ func TestProjectionFusedWithOtherOperators(t *testing.T) {
 		MapPersonToSysUser,
 	)
 
+	collections.From(&personList).
+		Where(expr.Prop("Identifier").NumBigger(0).Predicate()).Take(20).Skip(2).
+		Sort(expr.Prop("Identifier").Less().Predicate(), true).
+		Update(expr.Prop("Name").StrApp(" - updated").Predicate()).
+		Project(MapPersonToSysUser)
+
 	if len(newUsers) > 1 {
 		t.Errorf("Expected 1, got %d", len(newUsers))
 	}
