@@ -1,6 +1,6 @@
 package contracts
 
-type KeySelectPredicate[T, K comparable] interface {
+type KeySelectPredicate[T any, K comparable] interface {
 	Predicate() func(T) K
 }
 

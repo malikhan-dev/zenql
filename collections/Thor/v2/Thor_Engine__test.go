@@ -422,12 +422,19 @@ func TestOpFusionWithGroup(t *testing.T) {
 		t.Errorf("expected 3, got %d", groupped.Items[true][1].Identifier)
 	}
 
-	groupped2 :=
-		From(&personList).Where(func(person Person) bool {
-			return person.Identifier > 0
-		}).Group[bool](func(t Person) bool {
-			return t.Active
-		}).Collect()
+	groupped2 := From(&personList).Where(func(person Person) bool {
+
+		return person.Identifier > 0
+
+	}).Sort(func(item1, item2 Person) bool {
+
+		return item1.Identifier < item2.Identifier
+
+	}, false).Group[bool](func(t Person) bool {
+
+		return t.Active
+
+	}).Collect()
 
 	if groupped2.Items[false][3].Identifier != 8 {
 		t.Errorf("expected 8, got %d", groupped2.Items[false][3].Identifier)

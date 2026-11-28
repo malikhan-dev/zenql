@@ -435,6 +435,20 @@ func TestOpFusionWithSifu(t *testing.T) {
 	if groupped.Items[true][1].Identifier != 3 {
 		t.Errorf("expected 3, got %d", groupped.Items[true][1].Identifier)
 	}
+
+	groupped3 := collections.From(&personList).
+		WhereEx(expr.Prop("Identifier").NumBigger(0)).
+		SortEx(expr.Prop("Identifier").Less(), false).
+		GroupEx[bool](Sifu.KeyAs[Person, bool](expr.Prop("Active"))).
+		Collect()
+
+	if groupped3.Items[false][3].Identifier != 8 {
+		t.Errorf("expected 8, got %d", groupped3.Items[false][3].Identifier)
+	}
+
+	if groupped3.Items[true][1].Identifier != 3 {
+		t.Errorf("expected 3, got %d", groupped3.Items[true][1].Identifier)
+	}
 }
 
 func TestFuseAnyWithSifu(t *testing.T) {

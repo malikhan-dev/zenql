@@ -10,6 +10,10 @@ import (
 	"unsafe"
 )
 
+type KeySelectorExpression[T any, K comparable] struct {
+	result func(item T) K
+}
+
 // Expr creates a new expression of type T
 func Expr[T any]() *TypeExpression[T] {
 	return &TypeExpression[T]{}
@@ -159,10 +163,6 @@ func (curr *PropExpression[T]) link(linkProp string, eval int8) CompareOperation
 // LinkEq can be used to describe the relationship of two structs of same kind. for example when ParentId equals To ID
 func (curr *PropExpression[T]) LinkEq(linkProp string) CompareOperation[T] {
 	return curr.link(linkProp, 3)
-}
-
-type KeySelectorExpression[T any, K comparable] struct {
-	result func(item T) K
 }
 
 // KeyAs can generate a key locator function for grouping operation.
